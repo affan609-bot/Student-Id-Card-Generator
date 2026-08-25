@@ -33,6 +33,18 @@
                     </div>
                 </div>
 
+                <!-- Progress Bar -->
+                <div class="progress-box" id="progressBox">
+                    <div class="progress-info">
+                        <span class="progress-label">Required fields</span>
+                        <span class="progress-count"><span id="filledCount">0</span> / 4</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p class="progress-hint" id="progressHint">Fill Name, College, Roll No & Course to unlock download</p>
+                </div>
+
                 <form id="studentForm" onsubmit="return false;">
 
                     <!-- Photo Upload -->
@@ -55,35 +67,35 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="collegeName">College / University</label>
-                        <input type="text" id="collegeName" placeholder="e.g. ABC Institute of Technology" required>
+                        <label for="collegeName">College / University <span class="req-star">*</span></label>
+                        <input type="text" id="collegeName" placeholder="e.g. ABC Institute of Technology" class="required-field" data-key="college">
                         <span class="field-hint">Enter full name of your institution</span>
                     </div>
 
                     <div class="form-group">
-                        <label for="studentName">Student Name</label>
-                        <input type="text" id="studentName" placeholder="e.g. John Doe" required>
+                        <label for="studentName">Student Name <span class="req-star">*</span></label>
+                        <input type="text" id="studentName" placeholder="e.g. John Doe" class="required-field" data-key="name">
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="rollNo">Roll No / ID</label>
-                            <input type="text" id="rollNo" placeholder="e.g. 2024CS001" required>
+                            <label for="rollNo">Roll No / ID <span class="req-star">*</span></label>
+                            <input type="text" id="rollNo" placeholder="e.g. 2024CS001" class="required-field" data-key="roll">
                         </div>
                         <div class="form-group">
-                            <label for="course">Course / Branch</label>
-                            <input type="text" id="course" placeholder="e.g. B.Tech CSE" required>
+                            <label for="course">Course / Branch <span class="req-star">*</span></label>
+                            <input type="text" id="course" placeholder="e.g. B.Tech CSE" class="required-field" data-key="course">
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label for="dob">Date of Birth</label>
-                            <input type="date" id="dob" required>
+                            <input type="date" id="dob">
                         </div>
                         <div class="form-group">
                             <label for="bloodGroup">Blood Group</label>
-                            <select id="bloodGroup" required>
+                            <select id="bloodGroup">
                                 <option value="">Select Blood Group</option>
                                 <option value="A+">A+</option>
                                 <option value="A-">A-</option>
@@ -99,12 +111,12 @@
 
                     <div class="form-group">
                         <label for="validUpto">Valid Up To</label>
-                        <input type="text" id="validUpto" placeholder="e.g. 2028" required>
+                        <input type="text" id="validUpto" placeholder="e.g. 2028">
                     </div>
 
                     <div class="form-group">
                         <label for="address">Address</label>
-                        <textarea id="address" rows="2" placeholder="e.g. 123 Main Street, City" required></textarea>
+                        <textarea id="address" rows="2" placeholder="e.g. 123 Main Street, City"></textarea>
                     </div>
 
                     <div class="form-group">
@@ -198,7 +210,7 @@
                 </div>
 
                 <div class="card-actions">
-                    <button class="btn btn-download" id="downloadBtn" onclick="downloadCard()">
+                    <button class="btn btn-download btn-locked" id="downloadBtn" onclick="downloadCard()">
                         Download as PDF
                     </button>
                     <button class="btn btn-reset" onclick="resetForm()">

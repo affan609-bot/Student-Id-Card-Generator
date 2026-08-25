@@ -183,6 +183,71 @@ body {
     margin-top: 4px;
 }
 
+/* Progress Box */
+.progress-box {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.progress-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.progress-count {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+.progress-fill.done {
+    background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.progress-hint {
+    font-size: 0.68rem;
+    color: #94a3b8;
+}
+
+.progress-hint.done {
+    color: #10b981;
+    font-weight: 600;
+}
+
+/* Required Star */
+.req-star {
+    color: #ef4444;
+    font-weight: 700;
+}
+
 /* Form Groups */
 .form-group {
     margin-bottom: 20px;
@@ -451,6 +516,35 @@ body {
     background: rgba(239, 68, 68, 0.08);
     border-color: rgba(239, 68, 68, 0.25);
     color: #ef4444;
+}
+
+/* Locked Download Button */
+.btn-locked {
+    background: #cbd5e1;
+    color: #94a3b8;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.btn-locked:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-locked::before {
+    display: none;
+}
+
+.btn-unlocked {
+    background: linear-gradient(135deg, var(--accent), #34d399);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+}
+
+.btn-unlocked:hover {
+    box-shadow: 0 8px 35px rgba(16, 185, 129, 0.6);
+    transform: translateY(-2px);
 }
 
 .card-actions {

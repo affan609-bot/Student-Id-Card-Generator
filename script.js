@@ -1,33 +1,67 @@
-
+// Elements
 const photoInput = document.getElementById('photo');
 const photoUpload = document.getElementById('photoUpload');
 const photoPreview = document.getElementById('photoPreview');
 const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+const downloadBtn = document.getElementById('downloadBtn');
+const progressFill = document.getElementById('progressFill');
+const filledCount = document.getElementById('filledCount');
+const progressHint = document.getElementById('progressHint');
 let uploadedPhotoData = null;
 
-// College name -> logo letter (real-time)
-const collegeNameInput = document.getElementById('collegeName');
-const logoText = document.querySelector('.logo-text');
-collegeNameInput.addEventListener('input', function() {
-    const val = this.value.trim();
-    logoText.textContent = val.length > 0 ? val.charAt(0).toUpperCase() : 'C';
+// Required fields config
+const requiredFields = document.querySelectorAll('.required-field');
+
+// Progress tracking
+function updateProgress() {
+    let filled = 0;
+    requiredFields.forEach(field => {
+        if (field.value.trim().length > 0) {
+            filled++;
+            field.classList.add('filled');
+        } else {
+            field.classList.remove('filled');
+        }
+    });
+
+    const percent = (filled / 4) * 100;
+    progressFill.style.width = percent + '%';
+    filledCount.textContent = filled;
+
+    if (filled === 4) {
+        progressFill.classList.add('done');
+        progressHint.textContent = 'All required fields filled! You can download now.';
+        progressHint.classList.add('done');
+        downloadBtn.classList.remove('btn-locked');
+        downloadBtn.classList.add('btn-unlocked');
+    } else {
+        progressFill.classList.remove('done');
+        progressHint.textContent = 'Fill Name, College, Roll No & Course to unlock download';
+        progressHint.classList.remove('done');
+        downloadBtn.classList.remove('btn-unlocked');
+        downloadBtn.classList.add('btn-locked');
+    }
+}
+
+// Attach live tracking to required fields
+requiredFields.forEach(field => {
+    field.addEventListener('input', updateProgress);
 });
 
+// Photo Upload - Click
 photoUpload.addEventListener('click', function(e) {
-    if (e.target.closest('.photo-overlay')) {
-        photoInput.click();
-        return;
-    }
     photoInput.click();
 });
 
 photoInput.addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (!file) return;
+
     if (!file.type.startsWith('image/')) {
         showToast('Please upload a valid image file', 'error');
         return;
     }
+
     if (file.size > 5 * 1024 * 1024) {
         showToast('Image size should be under 5MB', 'error');
         return;
@@ -44,6 +78,7 @@ photoInput.addEventListener('change', function(e) {
     reader.readAsDataURL(file);
 });
 
+// Drag & Drop
 photoUpload.addEventListener('dragover', function(e) {
     e.preventDefault();
     this.style.borderColor = '#2563eb';
@@ -55,6 +90,7 @@ photoUpload.addEventListener('dragleave', function(e) {
     this.style.borderColor = '';
     this.style.background = '';
 });
+
 photoUpload.addEventListener('drop', function(e) {
     e.preventDefault();
     this.style.borderColor = '';
@@ -68,9 +104,8 @@ photoUpload.addEventListener('drop', function(e) {
     }
 });
 
+// Generate Card
 function generateCard() {
-    const form = document.getElementById('studentForm');
-    const requiredFields = form.querySelectorAll('[required]');
     let firstError = null;
 
     requiredFields.forEach(field => {
@@ -90,7 +125,7 @@ function generateCard() {
     if (firstError) {
         firstError.focus();
         firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        showToast('Please fill in all required fields', 'error');
+        showToast('Please fill all 4 required fields', 'error');
         return;
     }
 
@@ -101,7 +136,7 @@ function generateCard() {
         return;
     }
 
-
+    // Fill card
     document.getElementById('displayCollegeName').textContent = document.getElementById('collegeName').value;
     document.getElementById('displayName').textContent = document.getElementById('studentName').value;
     document.getElementById('displayRollNo').textContent = document.getElementById('rollNo').value;
@@ -115,22 +150,26 @@ function generateCard() {
         });
     }
 
-    document.getElementById('displayBloodGroup').textContent = document.getElementById('bloodGroup').value;
-    document.getElementById('displayValidUpto').textContent = document.getElementById('validUpto').value;
+    document.getElementById('displayBloodGroup').textContent = document.getElementById('bloodGroup').value || '-';
+    document.getElementById('displayValidUpto').textContent = document.getElementById('validUpto').value || '-';
     document.getElementById('displayPhone').textContent = document.getElementById('phone').value || '-';
-    document.getElementById('displayAddress').textContent = document.getElementById('address').value;
+    document.getElementById('displayAddress').textContent = document.getElementById('address').value || '-';
     document.getElementById('cardPhoto').src = uploadedPhotoData;
 
+    // College logo initial
     const collegeName = document.getElementById('collegeName').value;
     document.querySelector('.logo-text').textContent = collegeName.charAt(0).toUpperCase();
 
+    // Generate barcode
     generateBarcode(document.getElementById('rollNo').value);
 
+    // Card animation
     const card = document.getElementById('idCard');
     card.style.animation = 'none';
     card.offsetHeight;
     card.style.animation = 'cardPop 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55)';
 
+    // Scroll to card on mobile
     if (window.innerWidth <= 960) {
         document.querySelector('.card-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -138,6 +177,7 @@ function generateCard() {
     showToast('ID Card generated!', 'success');
 }
 
+// Generate Barcode Visual
 function generateBarcode(text) {
     const container = document.getElementById('barcodeLines');
     container.innerHTML = '';
@@ -174,9 +214,20 @@ function generateBarcode(text) {
 
 // Download as PDF
 async function downloadCard() {
-    const card = document.getElementById('idCard');
-    const btn = document.getElementById('downloadBtn');
+    // Block if not unlocked
+    if (downloadBtn.classList.contains('btn-locked')) {
+        showToast('Fill all 4 required fields first', 'error');
+        return;
+    }
 
+    if (!uploadedPhotoData) {
+        showToast('Please upload a student photo', 'error');
+        return;
+    }
+
+    const card = document.getElementById('idCard');
+
+    btn = downloadBtn;
     btn.classList.add('loading');
     const originalText = btn.textContent;
     btn.textContent = 'Generating...';
@@ -234,7 +285,18 @@ function resetForm() {
 
     // Remove all error states
     document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+    requiredFields.forEach(f => f.classList.remove('filled'));
 
+    // Reset progress
+    progressFill.style.width = '0%';
+    progressFill.classList.remove('done');
+    filledCount.textContent = '0';
+    progressHint.textContent = 'Fill Name, College, Roll No & Course to unlock download';
+    progressHint.classList.remove('done');
+    downloadBtn.classList.remove('btn-unlocked');
+    downloadBtn.classList.add('btn-locked');
+
+    // Reset card
     document.getElementById('displayCollegeName').textContent = 'College Name';
     document.getElementById('displayName').textContent = '-';
     document.getElementById('displayRollNo').textContent = '-';
@@ -270,7 +332,6 @@ function showToast(message, type) {
 
     toastMessage.textContent = message;
 
-    // Force reflow for re-trigger animation
     void toast.offsetWidth;
     toast.classList.add('show');
 
